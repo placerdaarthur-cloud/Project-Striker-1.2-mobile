@@ -1,0 +1,51 @@
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Compile Raylib Android
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build git unzip zip
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "ndk;27.2.12479018"
+
+      - name: Download Raylib
+        run: |
+          git clone --depth 1 https://github.com/raysan5/raylib.git raylib
+
+      - name: Build Android APK
+        run: |
+          echo "Configure seu projeto Android com o template oficial da Raylib."
+          echo "O APK precisa do AndroidManifest.xml e da estrutura Android."
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Raylib-Android-APK
+          path: "**/*.apk"
+          if-no-files-found: error
